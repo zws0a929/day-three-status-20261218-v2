@@ -56,6 +56,13 @@ def validate(line: str) -> str:
         raise ValueError("status update must be a single line")
     if not line.strip():
         raise ValueError("status update must not be pure whitespace")
+    # Leading/trailing whitespace would waste characters from the
+    # 160-character budget and look sloppy in a status feed, and a
+    # status update should read as a finished sentence.
+    if line != line.strip():
+        raise ValueError("status update must not have leading/trailing whitespace")
+    if line[-1] not in ".!?":
+        raise ValueError("status update must end with terminal punctuation (. ! ?)")
     if not MIN_LENGTH <= len(line) <= MAX_LENGTH:
         raise ValueError(
             f"status update is {len(line)} characters; "
